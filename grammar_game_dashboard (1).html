@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grammar Quest — Unit 1 Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --purple: #7C3AED; --purple-light: #EDE9FE; --purple-dark: #4C1D95;
+    --teal: #0D9488; --teal-light: #CCFBF1; --teal-dark: #134E4A;
+    --coral: #F97316; --coral-light: #FFF7ED; --coral-dark: #7C2D12;
+    --pink: #EC4899; --pink-light: #FDF2F8; --pink-dark: #831843;
+    --yellow: #F59E0B; --yellow-light: #FFFBEB; --yellow-dark: #78350F;
+    --green: #16A34A; --green-light: #F0FDF4; --green-dark: #14532D;
+    --bg: #F8F5FF; --surface: #FFFFFF; --text: #1E1B4B; --muted: #6B7280;
+    --radius: 16px; --shadow: 0 4px 24px rgba(124,58,237,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* SCREENS */
+  .screen { display: none; min-height: 100vh; padding: 0; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* DASHBOARD */
+  #dashboard { background: linear-gradient(135deg, #7C3AED 0%, #0D9488 100%); padding: 0; }
+  .dash-header { padding: 2.5rem 2rem 1rem; text-align: center; }
+  .dash-header h1 { font-family: 'Fredoka One', cursive; font-size: 2.8rem; color: #fff; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .dash-header p { color: rgba(255,255,255,0.85); font-size: 1.1rem; margin-top: 0.4rem; }
+  .score-bar { display: flex; gap: 12px; justify-content: center; margin: 1rem 0; flex-wrap: wrap; }
+  .score-badge { background: rgba(255,255,255,0.15); border: 1.5px solid rgba(255,255,255,0.3); border-radius: 30px; padding: 6px 18px; color: #fff; font-size: 0.9rem; font-weight: 700; }
+  .score-badge span { font-family: 'Fredoka One', cursive; font-size: 1.1rem; }
+  .games-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; padding: 1.5rem 2rem 2.5rem; max-width: 1100px; margin: 0 auto; width: 100%; }
+  .game-card { background: #fff; border-radius: 20px; padding: 1.5rem 1.5rem 1.2rem; cursor: pointer; transition: transform 0.18s, box-shadow 0.18s; box-shadow: 0 4px 20px rgba(0,0,0,0.10); position: relative; overflow: hidden; }
+  .game-card:hover { transform: translateY(-4px) scale(1.02); box-shadow: 0 12px 32px rgba(0,0,0,0.18); }
+  .game-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px; }
+  .card-purple::before { background: var(--purple); }
+  .card-teal::before { background: var(--teal); }
+  .card-coral::before { background: var(--coral); }
+  .card-pink::before { background: var(--pink); }
+  .card-icon { font-size: 2.6rem; margin-bottom: 0.7rem; }
+  .card-title { font-family: 'Fredoka One', cursive; font-size: 1.35rem; color: var(--text); margin-bottom: 0.3rem; }
+  .card-desc { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.5; }
+  .card-meta { display: flex; align-items: center; justify-content: space-between; }
+  .card-pts { font-size: 0.82rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; }
+  .card-purple .card-pts { background: var(--purple-light); color: var(--purple-dark); }
+  .card-teal .card-pts { background: var(--teal-light); color: var(--teal-dark); }
+  .card-coral .card-pts { background: var(--coral-light); color: var(--coral-dark); }
+  .card-pink .card-pts { background: var(--pink-light); color: var(--pink-dark); }
+  .card-stars { color: #F59E0B; font-size: 0.9rem; }
+  .play-btn { background: var(--purple); color: #fff; border: none; border-radius: 30px; padding: 8px 22px; font-family: 'Nunito', sans-serif; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: background 0.15s; }
+  .card-teal .play-btn { background: var(--teal); }
+  .card-coral .play-btn { background: var(--coral); }
+  .card-pink .play-btn { background: var(--pink); }
+  .play-btn:hover { filter: brightness(1.1); }
+
+  /* GAME SCREENS */
+  .game-screen { background: var(--bg); }
+  .game-header { background: #fff; border-bottom: 1.5px solid #EDE9FE; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+  .back-btn { background: var(--purple-light); color: var(--purple); border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; font-weight: 700; transition: background 0.15s; flex-shrink: 0; }
+  .back-btn:hover { background: var(--purple); color: #fff; }
+  .game-title { font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: var(--text); }
+  .game-progress-wrap { flex: 1; }
+  .progress-bar { height: 8px; background: #EDE9FE; border-radius: 10px; overflow: hidden; margin-top: 4px; }
+  .progress-fill { height: 100%; background: var(--purple); border-radius: 10px; transition: width 0.4s; }
+  .progress-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+  .game-score-badge { background: var(--purple-light); color: var(--purple-dark); font-weight: 700; font-size: 0.9rem; padding: 5px 14px; border-radius: 20px; white-space: nowrap; }
+  .game-body { padding: 1.5rem; max-width: 780px; margin: 0 auto; width: 100%; }
+
+  /* QUESTION CARD */
+  .q-card { background: #fff; border-radius: 20px; padding: 1.8rem 1.8rem 1.5rem; box-shadow: var(--shadow); margin-bottom: 1.2rem; }
+  .q-label { font-size: 0.8rem; font-weight: 700; color: var(--purple); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .q-text { font-size: 1.15rem; font-weight: 700; line-height: 1.6; color: var(--text); margin-bottom: 1.4rem; }
+  .q-text .highlight { background: #EDE9FE; padding: 2px 6px; border-radius: 6px; color: var(--purple-dark); font-style: italic; }
+
+  /* OPTIONS */
+  .options-grid { display: flex; flex-direction: column; gap: 0.7rem; }
+  .option-btn { background: #F8F5FF; border: 2px solid #EDE9FE; border-radius: 14px; padding: 0.9rem 1.2rem; text-align: left; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text); cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 0.8rem; }
+  .option-btn:hover:not(:disabled) { border-color: var(--purple); background: var(--purple-light); }
+  .option-btn.correct { background: #F0FDF4; border-color: var(--green); color: var(--green-dark); }
+  .option-btn.wrong { background: #FEF2F2; border-color: #EF4444; color: #991B1B; }
+  .option-letter { width: 28px; height: 28px; border-radius: 50%; background: var(--purple-light); color: var(--purple-dark); font-size: 0.85rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .option-btn.correct .option-letter { background: #DCFCE7; color: var(--green-dark); }
+  .option-btn.wrong .option-letter { background: #FEE2E2; color: #991B1B; }
+
+  /* FEEDBACK */
+  .feedback { border-radius: 14px; padding: 1rem 1.2rem; margin-top: 0.8rem; font-weight: 600; font-size: 0.97rem; display: none; align-items: center; gap: 0.6rem; }
+  .feedback.show { display: flex; }
+  .feedback.correct { background: #F0FDF4; color: var(--green-dark); border: 1.5px solid #BBF7D0; }
+  .feedback.wrong { background: #FEF2F2; color: #991B1B; border: 1.5px solid #FECACA; }
+  .feedback-icon { font-size: 1.3rem; }
+
+  /* NEXT BUTTON */
+  .next-btn { background: var(--purple); color: #fff; border: none; border-radius: 30px; padding: 12px 32px; font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 700; cursor: pointer; transition: all 0.15s; display: none; margin-top: 1rem; }
+  .next-btn.show { display: block; }
+  .next-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+  /* DRAG & DROP (Fragment Fixer) */
+  .sentence-builder { min-height: 60px; border: 2px dashed var(--purple); border-radius: 14px; padding: 0.8rem 1rem; background: var(--purple-light); display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+  .word-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+  .word-chip { background: #fff; border: 2px solid var(--purple); border-radius: 30px; padding: 6px 14px; font-size: 0.95rem; font-weight: 700; color: var(--purple-dark); cursor: pointer; transition: all 0.15s; user-select: none; }
+  .word-chip:hover { background: var(--purple); color: #fff; }
+  .word-chip.used { opacity: 0.35; cursor: not-allowed; pointer-events: none; }
+  .sentence-slot { background: rgba(255,255,255,0.8); border: 1.5px solid var(--purple); border-radius: 20px; padding: 5px 12px; font-size: 0.95rem; font-weight: 700; color: var(--purple-dark); cursor: pointer; display: flex; align-items: center; gap: 6px; }
+  .sentence-slot .remove { font-size: 0.75rem; color: var(--purple); }
+  .sentence-slot:hover { background: #FEE2E2; border-color: #EF4444; }
+  .sentence-placeholder { color: var(--purple); font-size: 0.9rem; opacity: 0.6; font-style: italic; }
+
+  /* PUNCTUATION GAME */
+  .punct-sentence { font-size: 1.2rem; font-weight: 600; line-height: 2.2; color: var(--text); margin-bottom: 1rem; }
+  .punct-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media (max-width: 520px) { .punct-choices { grid-template-columns: 1fr; } }
+
+  /* RUN-ON FIXER (text input) */
+  .fix-input { width: 100%; border: 2px solid var(--purple-light); border-radius: 12px; padding: 0.9rem 1rem; font-family: 'Nunito', sans-serif; font-size: 1rem; color: var(--text); background: #fff; resize: none; min-height: 80px; transition: border 0.15s; }
+  .fix-input:focus { outline: none; border-color: var(--purple); }
+  .check-btn { background: var(--teal); color: #fff; border: none; border-radius: 30px; padding: 10px 26px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; margin-top: 0.7rem; transition: all 0.15s; }
+  .check-btn:hover { filter: brightness(1.1); }
+
+  /* RESULTS SCREEN */
+  #results { background: linear-gradient(135deg, #7C3AED 0%, #0D9488 100%); align-items: center; justify-content: center; padding: 2rem; }
+  .result-card { background: #fff; border-radius: 24px; padding: 2.5rem 2rem; max-width: 480px; width: 100%; text-align: center; box-shadow: 0 8px 40px rgba(0,0,0,0.18); }
+  .result-trophy { font-size: 4rem; margin-bottom: 0.8rem; }
+  .result-title { font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--text); margin-bottom: 0.3rem; }
+  .result-score { font-size: 1.1rem; color: var(--muted); margin-bottom: 1.2rem; }
+  .result-score strong { font-size: 2.5rem; color: var(--purple); font-family: 'Fredoka One', cursive; }
+  .result-bar { height: 18px; background: #EDE9FE; border-radius: 10px; overflow: hidden; margin-bottom: 1.5rem; }
+  .result-bar-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--teal)); border-radius: 10px; transition: width 1s; }
+  .result-stars { font-size: 2rem; margin-bottom: 1rem; letter-spacing: 4px; }
+  .result-msg { font-size: 1rem; color: var(--muted); margin-bottom: 1.5rem; font-weight: 600; }
+  .result-actions { display: flex; gap: 0.7rem; justify-content: center; flex-wrap: wrap; }
+  .retry-btn { background: var(--purple); color: #fff; border: none; border-radius: 30px; padding: 11px 26px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; }
+  .home-btn { background: var(--teal-light); color: var(--teal-dark); border: none; border-radius: 30px; padding: 11px 26px; font-family: 'Nunito', sans-serif; font-size: 1rem; font-weight: 700; cursor: pointer; }
+
+  /* STARS ANIMATION */
+  @keyframes pop { 0%{transform:scale(0);opacity:0} 70%{transform:scale(1.2)} 100%{transform:scale(1);opacity:1} }
+  .pop { animation: pop 0.35s ease forwards; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+  .shake { animation: shake 0.35s ease; }
+
+  /* TEAL & CORAL game variations */
+  .teal-game .progress-fill { background: var(--teal); }
+  .teal-game .q-label { color: var(--teal); }
+  .teal-game .back-btn { background: var(--teal-light); color: var(--teal); }
+  .teal-game .back-btn:hover { background: var(--teal); color: #fff; }
+  .teal-game .game-score-badge { background: var(--teal-light); color: var(--teal-dark); }
+  .teal-game .option-btn:hover:not(:disabled) { border-color: var(--teal); background: var(--teal-light); }
+  .teal-game .option-letter { background: var(--teal-light); color: var(--teal-dark); }
+  .teal-game .next-btn { background: var(--teal); }
+  .teal-game .word-chip { border-color: var(--teal); color: var(--teal-dark); }
+  .teal-game .word-chip:hover { background: var(--teal); color: #fff; }
+  .teal-game .sentence-builder { border-color: var(--teal); background: var(--teal-light); }
+  .teal-game .sentence-slot { border-color: var(--teal); color: var(--teal-dark); }
+  .teal-game .sentence-placeholder { color: var(--teal); }
+  .coral-game .progress-fill { background: var(--coral); }
+  .coral-game .q-label { color: var(--coral); }
+  .coral-game .back-btn { background: var(--coral-light); color: var(--coral); }
+  .coral-game .back-btn:hover { background: var(--coral); color: #fff; }
+  .coral-game .game-score-badge { background: var(--coral-light); color: var(--coral-dark); }
+  .coral-game .option-btn:hover:not(:disabled) { border-color: var(--coral); background: var(--coral-light); }
+  .coral-game .option-letter { background: var(--coral-light); color: var(--coral-dark); }
+  .coral-game .next-btn { background: var(--coral); }
+  .pink-game .progress-fill { background: var(--pink); }
+  .pink-game .q-label { color: var(--pink); }
+  .pink-game .back-btn { background: var(--pink-light); color: var(--pink); }
+  .pink-game .back-btn:hover { background: var(--pink); color: #fff; }
+  .pink-game .game-score-badge { background: var(--pink-light); color: var(--pink-dark); }
+  .pink-game .option-btn:hover:not(:disabled) { border-color: var(--pink); background: var(--pink-light); }
+  .pink-game .option-letter { background: var(--pink-light); color: var(--pink-dark); }
+  .pink-game .next-btn { background: var(--pink); }
+
+  .stars-anim { display: inline-block; }
+
+  /* ===== BOSS BATTLE ===== */
+  #game-boss { background: #0F0A2E; }
+  .boss-header { background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); padding: 0.9rem 1.5rem; display: flex; align-items: center; gap: 1rem; }
+  .boss-back-btn { background: rgba(255,255,255,0.1); color: #fff; border: none; border-radius: 50%; width: 38px; height: 38px; font-size: 1.1rem; cursor: pointer; font-weight: 700; transition: background 0.15s; flex-shrink: 0; }
+  .boss-back-btn:hover { background: rgba(255,255,255,0.25); }
+  .boss-title-txt { font-family: 'Fredoka One', cursive; font-size: 1.3rem; color: #fff; }
+  .boss-arena { padding: 1.2rem 1.5rem 2rem; max-width: 780px; margin: 0 auto; width: 100%; }
+
+  .boss-stage { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 1.4rem; margin-bottom: 1rem; text-align: center; }
+  .boss-name { font-family: 'Fredoka One', cursive; font-size: 1.5rem; color: #fff; margin-bottom: 0.3rem; }
+  .boss-sprite { font-size: 5rem; margin: 0.4rem 0; display: block; transition: transform 0.15s; }
+  .boss-sprite.hit { animation: bossHit 0.4s ease; }
+  .boss-sprite.dead { animation: bossDead 0.6s ease forwards; }
+  @keyframes bossHit { 0%{transform:translateX(0)} 25%{transform:translateX(-12px) scale(1.1)} 75%{transform:translateX(12px) scale(0.9)} 100%{transform:translateX(0)} }
+  @keyframes bossDead { 0%{transform:scale(1);opacity:1} 50%{transform:scale(1.3) rotate(20deg)} 100%{transform:scale(0) rotate(60deg);opacity:0} }
+  @keyframes bossFloat { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .boss-hp-wrap { margin: 0.6rem auto 0; max-width: 400px; }
+  .boss-hp-label { font-size: 0.8rem; color: rgba(255,255,255,0.6); font-weight: 700; margin-bottom: 4px; display: flex; justify-content: space-between; }
+  .boss-hp-bar { height: 14px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden; }
+  .boss-hp-fill { height: 100%; background: linear-gradient(90deg,#EF4444,#F97316); border-radius: 10px; transition: width 0.5s; }
+
+  .player-row { display: flex; align-items: center; gap: 1rem; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 0.9rem 1.2rem; margin-bottom: 1rem; }
+  .player-sprite { font-size: 2.2rem; }
+  .player-info { flex: 1; }
+  .player-hp-bar { height: 10px; background: rgba(255,255,255,0.1); border-radius: 8px; overflow: hidden; margin-top: 4px; }
+  .player-hp-fill { height: 100%; background: linear-gradient(90deg,#10B981,#34D399); border-radius: 8px; transition: width 0.5s; }
+  .player-hp-label { font-size: 0.78rem; color: rgba(255,255,255,0.6); font-weight: 700; display: flex; justify-content: space-between; }
+  .timer-circle { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,0.05); border: 3px solid #7C3AED; display: flex; align-items: center; justify-content: center; font-family: 'Fredoka One', cursive; font-size: 1.4rem; color: #fff; flex-shrink: 0; transition: border-color 0.3s; }
+  .timer-circle.urgent { border-color: #EF4444; color: #FCA5A5; animation: pulse 0.5s ease infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+  .boss-q-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 18px; padding: 1.4rem 1.4rem 1.2rem; margin-bottom: 1rem; }
+  .boss-q-label { font-size: 0.75rem; font-weight: 700; color: #A78BFA; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+  .boss-q-text { font-size: 1.1rem; font-weight: 700; color: #fff; line-height: 1.6; margin-bottom: 1.2rem; }
+  .boss-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media(max-width:500px){ .boss-options { grid-template-columns: 1fr; } }
+  .boss-opt { background: rgba(255,255,255,0.07); border: 2px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 0.75rem 1rem; text-align: left; font-family: 'Nunito', sans-serif; font-size: 0.97rem; font-weight: 700; color: #fff; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; gap: 0.7rem; }
+  .boss-opt:hover:not(:disabled) { background: rgba(124,58,237,0.35); border-color: #7C3AED; }
+  .boss-opt.correct { background: rgba(16,185,129,0.25); border-color: #10B981; }
+  .boss-opt.wrong { background: rgba(239,68,68,0.2); border-color: #EF4444; }
+  .boss-opt-letter { width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.1); font-size: 0.82rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  .boss-feedback { border-radius: 12px; padding: 0.8rem 1rem; margin-top: 0.8rem; font-weight: 700; font-size: 0.95rem; display: none; align-items: center; gap: 0.6rem; }
+  .boss-feedback.show { display: flex; }
+  .boss-feedback.correct { background: rgba(16,185,129,0.15); color: #6EE7B7; border: 1px solid rgba(16,185,129,0.3); }
+  .boss-feedback.wrong { background: rgba(239,68,68,0.15); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+
+  .damage-pop { position: fixed; font-family: 'Fredoka One', cursive; font-size: 2rem; color: #FCD34D; pointer-events: none; z-index: 999; animation: dmgFloat 1s ease forwards; }
+  @keyframes dmgFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-80px) scale(1.4)} }
+  .boss-combo { text-align:center; font-family:'Fredoka One',cursive; font-size:1.1rem; color:#FCD34D; min-height:1.6rem; margin-bottom:0.3rem; }
+
+  .victory-screen, .defeat-screen { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:60vh; text-align:center; padding:2rem; }
+  .victory-title { font-family:'Fredoka One',cursive; font-size:2.5rem; color:#FCD34D; margin-bottom:0.5rem; }
+  .victory-sub { color:rgba(255,255,255,0.8); font-size:1.1rem; margin-bottom:1.5rem; }
+  .boss-action-btn { background:#7C3AED; color:#fff; border:none; border-radius:30px; padding:12px 30px; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:700; cursor:pointer; margin:0.4rem; }
+  .boss-action-btn.gold { background:#F59E0B; color:#1E1B4B; }
+  .boss-action-btn:hover { filter:brightness(1.1); }
+</style>
+</head>
+<body>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="dashboard" class="screen active">
+  <div class="dash-header">
+    <h1>🎮 Grammar Quest</h1>
+    <p>Unit 1 · 5th Grade · Villa María Academy</p>
+    <div class="score-bar">
+      <div class="score-badge">⭐ Stars: <span id="total-stars">0</span></div>
+      <div class="score-badge">🏆 Points: <span id="total-points">0</span></div>
+      <div class="score-badge">🎯 Games Played: <span id="games-played">0</span></div>
+    </div>
+  </div>
+  <div class="games-grid">
+    <div class="game-card card-purple" onclick="startGame('subject-predicate')">
+      <div class="card-icon">🔍</div>
+      <div class="card-title">Subject Spotter</div>
+      <div class="card-desc">Identify the subject and predicate in each sentence. Can you catch them all?</div>
+      <div class="card-meta">
+        <span class="card-pts">6 pts on test</span>
+        <div><span class="card-stars" id="stars-subject-predicate">☆☆☆</span></div>
+      </div>
+      <br>
+      <button class="play-btn">▶ Play</button>
+    </div>
+    <div class="game-card card-teal" onclick="startGame('sentence-fragment')">
+      <div class="card-icon">🧩</div>
+      <div class="card-title">Fragment Finder</div>
+      <div class="card-desc">Mark sentences as complete (S) or fragments (F) — then fix the broken ones!</div>
+      <div class="card-meta">
+        <span class="card-pts">6 pts on test</span>
+        <div><span class="card-stars" id="stars-sentence-fragment">☆☆☆</span></div>
+      </div>
+      <br>
+      <button class="play-btn" style="background:var(--teal)">▶ Play</button>
+    </div>
+    <div class="game-card card-coral" onclick="startGame('punctuation')">
+      <div class="card-icon">✏️</div>
+      <div class="card-title">Punctuation Picker</div>
+      <div class="card-desc">Choose the sentence that is correctly punctuated. No comma splices or run-ons!</div>
+      <div class="card-meta">
+        <span class="card-pts">3 pts on test</span>
+        <div><span class="card-stars" id="stars-punctuation">☆☆☆</span></div>
+      </div>
+      <br>
+      <button class="play-btn" style="background:var(--coral)">▶ Play</button>
+    </div>
+    <div class="game-card card-pink" onclick="startGame('runon')">
+      <div class="card-icon">🔧</div>
+      <div class="card-title">Run-On Repair Shop</div>
+      <div class="card-desc">Fix the run-on sentences! Use a period, conjunction, or semicolon to save them.</div>
+      <div class="card-meta">
+        <span class="card-pts">5 pts on test</span>
+        <div><span class="card-stars" id="stars-runon">☆☆☆</span></div>
+      </div>
+      <br>
+      <button class="play-btn" style="background:var(--pink)">▶ Play</button>
+    </div>
+    <div class="game-card" onclick="startGame('boss')" style="background:linear-gradient(135deg,#1E1B4B,#4C1D95);border:none;grid-column:1/-1;cursor:pointer;">
+      <div style="display:flex;align-items:center;gap:1.2rem;flex-wrap:wrap;">
+        <div style="font-size:3.5rem;" id="boss-card-icon">👾</div>
+        <div style="flex:1;min-width:200px;">
+          <div style="font-family:'Fredoka One',cursive;font-size:1.7rem;color:#fff;margin-bottom:0.25rem;">⚔️ Grammar Boss Battle</div>
+          <div style="font-size:0.95rem;color:rgba(255,255,255,0.8);margin-bottom:0.9rem;line-height:1.5;">The Grammar Villain has scrambled all the rules! Answer fast before the timer runs out — every correct answer deals damage. Defeat all 3 bosses to become a Grammar Champion!</div>
+          <div style="display:flex;align-items:center;gap:0.8rem;flex-wrap:wrap;">
+            <span style="background:rgba(255,255,255,0.15);border:1.5px solid rgba(255,255,255,0.3);border-radius:20px;padding:4px 14px;color:#fff;font-size:0.82rem;font-weight:700;">🔥 BONUS GAME</span>
+            <span id="stars-boss" style="color:#F59E0B;font-size:0.9rem;">☆☆☆</span>
+          </div>
+        </div>
+        <button class="play-btn" style="background:#F59E0B;color:#1E1B4B;font-size:1.05rem;padding:10px 28px;white-space:nowrap;border-radius:30px;">⚔️ Battle!</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GAME 1: SUBJECT SPOTTER ============ -->
+<div id="game-subject-predicate" class="screen game-screen">
+  <div class="game-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="flex:1">
+      <div class="game-title">🔍 Subject Spotter</div>
+      <div class="game-progress-wrap">
+        <div class="progress-label" id="sp-progress-label">Question 1 of 12</div>
+        <div class="progress-bar"><div class="progress-fill" id="sp-progress-fill" style="width:8%"></div></div>
+      </div>
+    </div>
+    <div class="game-score-badge">⭐ <span id="sp-score">0</span></div>
+  </div>
+  <div class="game-body">
+    <div class="q-card">
+      <div class="q-label">What part is this?</div>
+      <div class="q-text" id="sp-question"></div>
+      <div class="options-grid" id="sp-options"></div>
+      <div class="feedback" id="sp-feedback">
+        <span class="feedback-icon"></span>
+        <span class="feedback-msg"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="sp-next" onclick="spNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ============ GAME 2: FRAGMENT FINDER ============ -->
+<div id="game-sentence-fragment" class="screen game-screen teal-game">
+  <div class="game-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="flex:1">
+      <div class="game-title">🧩 Fragment Finder</div>
+      <div class="game-progress-wrap">
+        <div class="progress-label" id="ff-progress-label">Question 1 of 8</div>
+        <div class="progress-bar"><div class="progress-fill" id="ff-progress-fill" style="width:16%"></div></div>
+      </div>
+    </div>
+    <div class="game-score-badge">⭐ <span id="ff-score">0</span></div>
+  </div>
+  <div class="game-body">
+    <div class="q-card">
+      <div class="q-label">Sentence or Fragment?</div>
+      <div class="q-text" id="ff-question"></div>
+      <div class="options-grid">
+        <button class="option-btn" id="ff-s" onclick="ffAnswer('S')">
+          <span class="option-letter">S</span> Complete Sentence — it has a subject and predicate
+        </button>
+        <button class="option-btn" id="ff-f" onclick="ffAnswer('F')">
+          <span class="option-letter">F</span> Fragment — something is missing!
+        </button>
+      </div>
+      <div class="feedback" id="ff-feedback">
+        <span class="feedback-icon"></span>
+        <span class="feedback-msg"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="ff-next" onclick="ffNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ============ GAME 3: PUNCTUATION PICKER ============ -->
+<div id="game-punctuation" class="screen game-screen coral-game">
+  <div class="game-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="flex:1">
+      <div class="game-title">✏️ Punctuation Picker</div>
+      <div class="game-progress-wrap">
+        <div class="progress-label" id="pp-progress-label">Set 1 of 4</div>
+        <div class="progress-bar"><div class="progress-fill" id="pp-progress-fill" style="width:25%"></div></div>
+      </div>
+    </div>
+    <div class="game-score-badge">⭐ <span id="pp-score">0</span></div>
+  </div>
+  <div class="game-body">
+    <div class="q-card">
+      <div class="q-label">Pick the CORRECTLY punctuated sentence</div>
+      <div class="options-grid" id="pp-options"></div>
+      <div class="feedback" id="pp-feedback">
+        <span class="feedback-icon"></span>
+        <span class="feedback-msg"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="pp-next" onclick="ppNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ============ GAME 4: RUN-ON REPAIR SHOP ============ -->
+<div id="game-runon" class="screen game-screen pink-game">
+  <div class="game-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div style="flex:1">
+      <div class="game-title">🔧 Run-On Repair Shop</div>
+      <div class="game-progress-wrap">
+        <div class="progress-label" id="ro-progress-label">Sentence 1 of 5</div>
+        <div class="progress-bar"><div class="progress-fill" id="ro-progress-fill" style="width:20%"></div></div>
+      </div>
+    </div>
+    <div class="game-score-badge">⭐ <span id="ro-score">0</span></div>
+  </div>
+  <div class="game-body">
+    <div class="q-card">
+      <div class="q-label">Fix this run-on sentence</div>
+      <div class="q-text" id="ro-question"></div>
+      <div style="font-size:0.88rem;color:var(--muted);margin-bottom:0.8rem;">💡 Tip: Use a period to split it, add "and/but/so", or use a semicolon.</div>
+      <div class="options-grid" id="ro-options"></div>
+      <div class="feedback" id="ro-feedback">
+        <span class="feedback-icon"></span>
+        <span class="feedback-msg"></span>
+      </div>
+    </div>
+    <button class="next-btn" id="ro-next" onclick="roNext()">Next →</button>
+  </div>
+</div>
+
+<!-- ============ BOSS BATTLE ============ -->
+<div id="game-boss" class="screen">
+  <div class="boss-header">
+    <button class="boss-back-btn" onclick="goHome()">←</button>
+    <div class="boss-title-txt">⚔️ Grammar Boss Battle</div>
+    <div style="margin-left:auto;background:rgba(255,255,255,0.1);border-radius:20px;padding:5px 14px;color:#FCD34D;font-weight:700;font-size:0.9rem;">💀 <span id="bb-score">0</span> dmg</div>
+  </div>
+  <div class="boss-arena">
+    <!-- Boss stage -->
+    <div class="boss-stage" id="bb-stage">
+      <div class="boss-name" id="bb-boss-name">Baron Frag-ment</div>
+      <span class="boss-sprite" id="bb-boss-sprite" style="animation:bossFloat 2s ease-in-out infinite;">👹</span>
+      <div class="boss-hp-wrap">
+        <div class="boss-hp-label"><span id="bb-boss-hp-label">HP</span><span id="bb-boss-hp-num">100/100</span></div>
+        <div class="boss-hp-bar"><div class="boss-hp-fill" id="bb-boss-hp-fill" style="width:100%"></div></div>
+      </div>
+    </div>
+    <!-- Player row -->
+    <div class="player-row">
+      <div class="player-sprite">🧙</div>
+      <div class="player-info">
+        <div class="player-hp-label"><span>Your HP</span><span id="bb-player-hp-num">3 / 3</span></div>
+        <div class="player-hp-bar"><div class="player-hp-fill" id="bb-player-hp-fill" style="width:100%"></div></div>
+      </div>
+      <div class="timer-circle" id="bb-timer">10</div>
+    </div>
+    <div class="boss-combo" id="bb-combo"></div>
+    <!-- Question card -->
+    <div class="boss-q-card" id="bb-q-card">
+      <div class="boss-q-label" id="bb-q-label">Attack!</div>
+      <div class="boss-q-text" id="bb-q-text"></div>
+      <div class="boss-options" id="bb-options"></div>
+      <div class="boss-feedback" id="bb-feedback"></div>
+    </div>
+    <!-- Victory / Defeat overlays (hidden inside arena, shown via JS) -->
+    <div id="bb-victory" style="display:none;">
+      <div class="victory-screen">
+        <div style="font-size:4rem;margin-bottom:0.5rem;">🏆</div>
+        <div class="victory-title">CHAMPION!</div>
+        <div class="victory-sub">You defeated all 3 Grammar Bosses!<br>You are the ultimate Grammar Hero!</div>
+        <div>
+          <button class="boss-action-btn gold" onclick="startGame('boss')">⚔️ Battle Again</button>
+          <button class="boss-action-btn" onclick="goHome()">🏠 Dashboard</button>
+        </div>
+      </div>
+    </div>
+    <div id="bb-defeat" style="display:none;">
+      <div class="defeat-screen">
+        <div style="font-size:4rem;margin-bottom:0.5rem;">💀</div>
+        <div class="victory-title" style="color:#FCA5A5;">DEFEATED!</div>
+        <div class="victory-sub">The Grammar Villain won this round...<br>Review your notes and try again!</div>
+        <div>
+          <button class="boss-action-btn gold" onclick="startGame('boss')">🔁 Try Again</button>
+          <button class="boss-action-btn" onclick="goHome()">🏠 Dashboard</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESULTS ============ -->
+<div id="results" class="screen">
+  <div class="result-card">
+    <div class="result-trophy" id="result-trophy">🏆</div>
+    <div class="result-title" id="result-title">Awesome!</div>
+    <div class="result-score">You scored <strong id="result-pts">0</strong> points!</div>
+    <div class="result-bar"><div class="result-bar-fill" id="result-bar-fill" style="width:0%"></div></div>
+    <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+    <div class="result-msg" id="result-msg">Grammar Master! You're ready for the test!</div>
+    <div class="result-actions">
+      <button class="retry-btn" id="retry-btn">🔁 Play Again</button>
+      <button class="home-btn" onclick="goHome()">🏠 Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======= GLOBAL STATE =======
+let totalStars = 0, totalPoints = 0, gamesPlayed = 0;
+const gameStars = { 'subject-predicate': 0, 'sentence-fragment': 0, 'punctuation': 0, 'runon': 0, 'boss': 0 };
+let currentGame = '';
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  showScreen('dashboard');
+  updateDashboard();
+}
+
+function updateDashboard() {
+  document.getElementById('total-stars').textContent = totalStars;
+  document.getElementById('total-points').textContent = totalPoints;
+  document.getElementById('games-played').textContent = gamesPlayed;
+  Object.keys(gameStars).forEach(g => {
+    const el = document.getElementById('stars-'+g);
+    if(el) el.textContent = ['☆☆☆','⭐☆☆','⭐⭐☆','⭐⭐⭐'][gameStars[g]];
+  });
+}
+
+function startGame(game) {
+  currentGame = game;
+  if(game === 'subject-predicate') startSP();
+  else if(game === 'sentence-fragment') startFF();
+  else if(game === 'punctuation') startPP();
+  else if(game === 'runon') startRO();
+  else if(game === 'boss') startBoss();
+}
+
+function showResults(score, total, game) {
+  gamesPlayed++;
+  const pct = score / total;
+  const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : pct >= 0.3 ? 1 : 0;
+  if(stars > gameStars[game]) {
+    const diff = stars - gameStars[game];
+    totalStars += diff;
+    gameStars[game] = stars;
+  }
+  totalPoints += score;
+  const msgs = [
+    ['Keep practicing! You can do it! 💪', '😅', 'Keep Trying!'],
+    ['Good effort! Review the rules and try again! 📚', '😊', 'Nice Try!'],
+    ['Great job! Almost perfect! 🌟', '🌟', 'Almost There!'],
+    ['Grammar Master! You are SO ready for the test! 🏆', '🏆', 'PERFECT!']
+  ];
+  const [msg, trophy, title] = msgs[stars];
+  document.getElementById('result-trophy').textContent = trophy;
+  document.getElementById('result-title').textContent = title;
+  document.getElementById('result-pts').textContent = score;
+  document.getElementById('result-bar-fill').style.width = Math.round(pct*100)+'%';
+  document.getElementById('result-stars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  document.getElementById('result-msg').textContent = msg;
+  document.getElementById('retry-btn').onclick = () => startGame(game);
+  showScreen('results');
+  updateDashboard();
+}
+
+// ======= GAME 1: SUBJECT SPOTTER =======
+const spData = [
+  { sentence: 'The little puppy chased its tail all afternoon.', highlighted: '<span class="highlight">The little puppy</span> chased its tail all afternoon.', q: 'What is the SUBJECT?', answer: 'The little puppy', options: ['The little puppy','chased its tail all afternoon','its tail','all afternoon'] },
+  { sentence: 'The little puppy chased its tail all afternoon.', highlighted: 'The little puppy <span class="highlight">chased its tail all afternoon.</span>', q: 'What is the PREDICATE?', answer: 'chased its tail all afternoon', options: ['The little puppy','chased its tail all afternoon','its tail','the afternoon'] },
+  { sentence: 'Our soccer team won the championship last Friday.', highlighted: '<span class="highlight">Our soccer team</span> won the championship last Friday.', q: 'What is the SUBJECT?', answer: 'Our soccer team', options: ['Our soccer team','won the championship last Friday','the championship','last Friday'] },
+  { sentence: 'Our soccer team won the championship last Friday.', highlighted: 'Our soccer team <span class="highlight">won the championship last Friday.</span>', q: 'What is the PREDICATE?', answer: 'won the championship last Friday', options: ['Our soccer team','the championship','won the championship last Friday','last Friday'] },
+  { sentence: 'The tall astronaut floated inside the space station.', highlighted: '<span class="highlight">The tall astronaut</span> floated inside the space station.', q: 'What is the SUBJECT?', answer: 'The tall astronaut', options: ['The tall astronaut','floated inside the space station','the space station','inside the space station'] },
+  { sentence: 'The tall astronaut floated inside the space station.', highlighted: 'The tall astronaut <span class="highlight">floated inside the space station.</span>', q: 'What is the PREDICATE?', answer: 'floated inside the space station', options: ['The tall astronaut','the space station','floated inside the space station','inside the station'] },
+  { sentence: 'Luna and Pablo baked chocolate cookies for the party.', highlighted: '<span class="highlight">Luna and Pablo</span> baked chocolate cookies for the party.', q: 'What is the SUBJECT?', answer: 'Luna and Pablo', options: ['Luna and Pablo','baked chocolate cookies for the party','chocolate cookies','for the party'] },
+  { sentence: 'Luna and Pablo baked chocolate cookies for the party.', highlighted: 'Luna and Pablo <span class="highlight">baked chocolate cookies for the party.</span>', q: 'What is the PREDICATE?', answer: 'baked chocolate cookies for the party', options: ['Luna and Pablo','chocolate cookies','baked chocolate cookies for the party','the party'] },
+  { sentence: 'Three colorful butterflies landed on the flower.', highlighted: '<span class="highlight">Three colorful butterflies</span> landed on the flower.', q: 'What is the SUBJECT?', answer: 'Three colorful butterflies', options: ['Three colorful butterflies','landed on the flower','on the flower','the flower'] },
+  { sentence: 'Three colorful butterflies landed on the flower.', highlighted: 'Three colorful butterflies <span class="highlight">landed on the flower.</span>', q: 'What is the PREDICATE?', answer: 'landed on the flower', options: ['Three colorful butterflies','the flower','landed on the flower','colorful butterflies'] },
+  { sentence: 'My grandfather tells amazing stories every evening.', highlighted: '<span class="highlight">My grandfather</span> tells amazing stories every evening.', q: 'What is the SUBJECT?', answer: 'My grandfather', options: ['My grandfather','tells amazing stories every evening','amazing stories','every evening'] },
+  { sentence: 'My grandfather tells amazing stories every evening.', highlighted: 'My grandfather <span class="highlight">tells amazing stories every evening.</span>', q: 'What is the PREDICATE?', answer: 'tells amazing stories every evening', options: ['My grandfather','amazing stories','tells amazing stories every evening','every evening'] },
+];
+let spIndex = 0, spScore = 0, spAnswered = false;
+
+function startSP() {
+  spIndex = 0; spScore = 0; spAnswered = false;
+  showScreen('game-subject-predicate');
+  renderSP();
+}
+
+function renderSP() {
+  const d = spData[spIndex];
+  document.getElementById('sp-progress-label').textContent = `Question ${spIndex+1} of ${spData.length}`;
+  document.getElementById('sp-progress-fill').style.width = Math.round(((spIndex+1)/spData.length)*100)+'%';
+  document.getElementById('sp-score').textContent = spScore;
+  document.getElementById('sp-question').innerHTML = `<em style="font-size:0.9rem;color:var(--muted);font-weight:400">${d.sentence}</em><br><br>${d.q}`;
+  const letters = ['A','B','C','D'];
+  const shuffled = [...d.options].sort(() => Math.random()-0.5);
+  document.getElementById('sp-options').innerHTML = shuffled.map((o,i) => `
+    <button class="option-btn" onclick="spAnswer(this,'${o.replace(/'/g,"\\'")}','${d.answer.replace(/'/g,"\\'")}')">
+      <span class="option-letter">${letters[i]}</span>${o}
+    </button>`).join('');
+  const fb = document.getElementById('sp-feedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('sp-next').classList.remove('show');
+  spAnswered = false;
+}
+
+function spAnswer(btn, chosen, correct) {
+  if(spAnswered) return;
+  spAnswered = true;
+  document.querySelectorAll('#sp-options .option-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('sp-feedback');
+  if(chosen === correct) {
+    btn.classList.add('correct');
+    spScore++;
+    document.getElementById('sp-score').textContent = spScore;
+    fb.className = 'feedback correct show'; fb.innerHTML = '<span class="feedback-icon">✅</span><span>Correct! Great job!</span>';
+  } else {
+    btn.classList.add('wrong');
+    btn.classList.add('shake');
+    fb.className = 'feedback wrong show'; fb.innerHTML = `<span class="feedback-icon">❌</span><span>Not quite! The answer is: <strong>${correct}</strong></span>`;
+  }
+  document.getElementById('sp-next').classList.add('show');
+}
+
+function spNext() {
+  spIndex++;
+  if(spIndex >= spData.length) showResults(spScore, spData.length, 'subject-predicate');
+  else renderSP();
+}
+
+// ======= GAME 2: FRAGMENT FINDER =======
+const ffData = [
+  { text: 'Running through the park every morning.', answer: 'F', explanation: 'Fragment! There is no subject. Who is running? Try: "She runs through the park every morning."' },
+  { text: 'The baby penguin slipped on the ice.', answer: 'S', explanation: 'Complete sentence! Subject = "The baby penguin", Predicate = "slipped on the ice". ✓' },
+  { text: 'After the long and boring movie ended.', answer: 'F', explanation: 'Fragment! This is a dependent clause. Try: "We left after the long and boring movie ended."' },
+  { text: 'Jumping over the fence.', answer: 'F', explanation: 'Fragment! No subject or complete verb. Try: "The dog jumped over the fence."' },
+  { text: 'The whole class finished the project on time.', answer: 'S', explanation: 'Complete sentence! Subject = "The whole class", Predicate = "finished the project on time". ✓' },
+  { text: 'Although she studied very hard.', answer: 'F', explanation: 'Fragment! "Although" makes it a dependent clause. Try: "Although she studied hard, she still felt nervous."' },
+  { text: 'The bright stars filled the night sky.', answer: 'S', explanation: 'Complete sentence! Subject = "The bright stars", Predicate = "filled the night sky". ✓' },
+  { text: 'On the top shelf of the old wooden bookcase.', answer: 'F', explanation: 'Fragment! No subject or verb, just a prepositional phrase. Try: "The book was on the top shelf of the old wooden bookcase."' },
+];
+let ffIndex = 0, ffScore = 0, ffAnswered = false;
+
+function startFF() {
+  ffIndex = 0; ffScore = 0; ffAnswered = false;
+  showScreen('game-sentence-fragment');
+  renderFF();
+}
+
+function renderFF() {
+  const d = ffData[ffIndex];
+  document.getElementById('ff-progress-label').textContent = `Question ${ffIndex+1} of ${ffData.length}`;
+  document.getElementById('ff-progress-fill').style.width = Math.round(((ffIndex+1)/ffData.length)*100)+'%';
+  document.getElementById('ff-score').textContent = ffScore;
+  document.getElementById('ff-question').innerHTML = `"${d.text}"`;
+  ['s','f'].forEach(id => {
+    const btn = document.getElementById('ff-'+id);
+    btn.className = 'option-btn'; btn.disabled = false;
+  });
+  const fb = document.getElementById('ff-feedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('ff-next').classList.remove('show');
+  ffAnswered = false;
+}
+
+function ffAnswer(choice) {
+  if(ffAnswered) return;
+  ffAnswered = true;
+  const d = ffData[ffIndex];
+  ['s','f'].forEach(id => document.getElementById('ff-'+id).disabled = true);
+  const fb = document.getElementById('ff-feedback');
+  const btn = document.getElementById('ff-'+choice.toLowerCase());
+  if(choice === d.answer) {
+    btn.classList.add('correct'); ffScore++;
+    document.getElementById('ff-score').textContent = ffScore;
+    fb.className = 'feedback correct show'; fb.innerHTML = `<span class="feedback-icon">✅</span><span>${d.explanation}</span>`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback wrong show'; fb.innerHTML = `<span class="feedback-icon">❌</span><span>${d.explanation}</span>`;
+    document.getElementById('ff-'+d.answer.toLowerCase()).classList.add('correct');
+  }
+  document.getElementById('ff-next').classList.add('show');
+}
+
+function ffNext() {
+  ffIndex++;
+  if(ffIndex >= ffData.length) showResults(ffScore, ffData.length, 'sentence-fragment');
+  else renderFF();
+}
+
+// ======= GAME 3: PUNCTUATION PICKER =======
+const ppData = [
+  {
+    options: [
+      { text: 'My dog barks at the mailman he is very loud.', correct: false, why: 'Run-on! Two complete sentences are smashed together without any punctuation.' },
+      { text: 'My dog barks at the mailman, he is very loud.', correct: false, why: 'Comma splice! You cannot join two independent clauses with just a comma.' },
+      { text: 'My dog barks at the mailman. He is very loud.', correct: true, why: 'Correct! A period separates the two complete thoughts perfectly.' },
+      { text: 'My dog barks. At the mailman he is very loud.', correct: false, why: '"At the mailman he is very loud" is a run-on without a proper subject-predicate split.' },
+    ]
+  },
+  {
+    options: [
+      { text: 'We visited Paris and London and Rome and Madrid.', correct: false, why: 'Too many "ands" in a row — this sounds very repetitive and awkward.' },
+      { text: 'We visited Paris, London, Rome, and Madrid.', correct: true, why: 'Correct! Items in a list are separated by commas, with "and" before the last one.' },
+      { text: 'We visited Paris London Rome and Madrid.', correct: false, why: 'Missing commas between the items in the list.' },
+      { text: 'We visited Paris, London, Rome and, Madrid.', correct: false, why: 'The comma before "Madrid" is in the wrong place — it should come before "and", not after.' },
+    ]
+  },
+  {
+    options: [
+      { text: 'Carlos loves skateboarding but his mom worries about safety.', correct: false, why: 'Missing a comma before "but" when joining two independent clauses.' },
+      { text: 'Carlos loves skateboarding, but his mom worries about safety.', correct: true, why: 'Correct! Comma + coordinating conjunction "but" joins two independent clauses.' },
+      { text: 'Carlos loves skateboarding, but, his mom worries about safety.', correct: false, why: 'There should be no comma after "but" — that breaks the sentence awkwardly.' },
+      { text: 'Carlos loves skateboarding but, his mom worries about safety.', correct: false, why: 'The comma goes BEFORE the conjunction, not after it.' },
+    ]
+  },
+  {
+    options: [
+      { text: 'The storm knocked out the power we lit candles all night.', correct: false, why: 'Run-on sentence! Two separate ideas need proper punctuation between them.' },
+      { text: 'The storm knocked out the power, we lit candles all night.', correct: false, why: 'Comma splice! A comma alone cannot join two independent clauses.' },
+      { text: 'The storm knocked out the power, so we lit candles all night.', correct: true, why: 'Correct! Comma + "so" properly connects the cause and the result.' },
+      { text: 'The storm knocked out. The power we lit candles all night.', correct: false, why: '"The power we lit candles all night" is a run-on fragment after a wrong period placement.' },
+    ]
+  },
+];
+let ppIndex = 0, ppScore = 0, ppAnswered = false;
+
+function startPP() {
+  ppIndex = 0; ppScore = 0; ppAnswered = false;
+  showScreen('game-punctuation');
+  renderPP();
+}
+
+let ppShuffledOrder = [];
+
+function renderPP() {
+  const d = ppData[ppIndex];
+  document.getElementById('pp-progress-label').textContent = `Set ${ppIndex+1} of ${ppData.length}`;
+  document.getElementById('pp-progress-fill').style.width = Math.round(((ppIndex+1)/ppData.length)*100)+'%';
+  document.getElementById('pp-score').textContent = ppScore;
+  const letters = ['A','B','C','D'];
+  ppShuffledOrder = [0,1,2,3].sort(() => Math.random()-0.5);
+  const container = document.getElementById('pp-options');
+  container.innerHTML = '';
+  ppShuffledOrder.forEach((origIdx, i) => {
+    const o = d.options[origIdx];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.optionIdx = origIdx;
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span style="font-size:0.95rem">${o.text}</span>`;
+    btn.addEventListener('click', function() { ppAnswer(this, origIdx); });
+    container.appendChild(btn);
+  });
+  const fb = document.getElementById('pp-feedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('pp-next').classList.remove('show');
+  ppAnswered = false;
+}
+
+function ppAnswer(btn, optionIdx) {
+  if(ppAnswered) return;
+  ppAnswered = true;
+  const d = ppData[ppIndex];
+  const chosen = d.options[optionIdx];
+  document.querySelectorAll('#pp-options .option-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('pp-feedback');
+  if(chosen.correct) {
+    btn.classList.add('correct'); ppScore++;
+    document.getElementById('pp-score').textContent = ppScore;
+    fb.className = 'feedback correct show'; fb.innerHTML = `<span class="feedback-icon">✅</span><span>${chosen.why}</span>`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback wrong show'; fb.innerHTML = `<span class="feedback-icon">❌</span><span>${chosen.why}</span>`;
+    document.querySelectorAll('#pp-options .option-btn').forEach(b => {
+      const idx = parseInt(b.dataset.optionIdx);
+      if(d.options[idx] && d.options[idx].correct) b.classList.add('correct');
+    });
+  }
+  document.getElementById('pp-next').classList.add('show');
+}
+
+function ppNext() {
+  ppIndex++;
+  if(ppIndex >= ppData.length) showResults(ppScore, ppData.length, 'punctuation');
+  else renderPP();
+}
+
+// ======= GAME 4: RUN-ON REPAIR SHOP =======
+const roData = [
+  {
+    sentence: 'The cat climbed the tree it could not get down.',
+    options: [
+      { text: 'The cat climbed the tree. It could not get down.', correct: true },
+      { text: 'The cat climbed the tree, it could not get down.', correct: false },
+      { text: 'The cat climbed the tree, and it could not get down.', correct: true },
+      { text: 'The cat climbed, the tree it could not get down.', correct: false },
+    ],
+    hint: 'Use a period to split OR add a comma + "and" to connect.'
+  },
+  {
+    sentence: 'Sophia forgot her umbrella she got soaked in the rain.',
+    options: [
+      { text: 'Sophia forgot her umbrella, she got soaked in the rain.', correct: false },
+      { text: 'Sophia forgot her umbrella. She got soaked in the rain.', correct: true },
+      { text: 'Sophia forgot her umbrella, so she got soaked in the rain.', correct: true },
+      { text: 'Sophia forgot, her umbrella she got soaked in the rain.', correct: false },
+    ],
+    hint: 'A period works, or "so" to show cause and effect.'
+  },
+  {
+    sentence: 'We watched a movie then we ate popcorn then we fell asleep.',
+    options: [
+      { text: 'We watched a movie, then we ate popcorn, then we fell asleep.', correct: false },
+      { text: 'We watched a movie. Then we ate popcorn and fell asleep.', correct: true },
+      { text: 'We watched a movie then we ate popcorn. Then we fell asleep.', correct: false },
+      { text: 'We watched a movie, ate popcorn, and then fell asleep.', correct: true },
+    ],
+    hint: 'Combine or split the three actions into clear sentences.'
+  },
+  {
+    sentence: 'The volcano erupted lava poured down the mountain people ran away.',
+    options: [
+      { text: 'The volcano erupted. Lava poured down the mountain, and people ran away.', correct: true },
+      { text: 'The volcano erupted, lava poured down the mountain, people ran away.', correct: false },
+      { text: 'The volcano erupted lava poured. Down the mountain people ran away.', correct: false },
+      { text: 'The volcano erupted. Lava poured down the mountain. People ran away.', correct: true },
+    ],
+    hint: 'Three ideas — separate them with periods or combine with a conjunction.'
+  },
+  {
+    sentence: 'Jordan loves art class he draws comic books every weekend.',
+    options: [
+      { text: 'Jordan loves art class, he draws comic books every weekend.', correct: false },
+      { text: 'Jordan loves art class. He draws comic books every weekend.', correct: true },
+      { text: 'Jordan loves art class, and he draws comic books every weekend.', correct: true },
+      { text: 'Jordan loves, art class he draws comic books every weekend.', correct: false },
+    ],
+    hint: 'Split with a period OR connect with a comma + "and".'
+  },
+];
+let roIndex = 0, roScore = 0, roAnswered = false;
+
+function startRO() {
+  roIndex = 0; roScore = 0; roAnswered = false;
+  showScreen('game-runon');
+  renderRO();
+}
+
+function renderRO() {
+  const d = roData[roIndex];
+  document.getElementById('ro-progress-label').textContent = `Sentence ${roIndex+1} of ${roData.length}`;
+  document.getElementById('ro-progress-fill').style.width = Math.round(((roIndex+1)/roData.length)*100)+'%';
+  document.getElementById('ro-score').textContent = roScore;
+  document.getElementById('ro-question').innerHTML = `"${d.sentence}" <span style="color:var(--pink);font-size:0.85rem;font-weight:700">← RUN-ON!</span>`;
+  const letters = ['A','B','C','D'];
+  const shuffledOrder = [0,1,2,3].sort(() => Math.random()-0.5);
+  const container = document.getElementById('ro-options');
+  container.innerHTML = '';
+  shuffledOrder.forEach((origIdx, i) => {
+    const o = d.options[origIdx];
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.optionIdx = origIdx;
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span style="font-size:0.95rem">${o.text}</span>`;
+    btn.addEventListener('click', function() { roAnswer(this, origIdx); });
+    container.appendChild(btn);
+  });
+  const fb = document.getElementById('ro-feedback');
+  fb.className = 'feedback'; fb.innerHTML = '';
+  document.getElementById('ro-next').classList.remove('show');
+  roAnswered = false;
+}
+
+function roAnswer(btn, optionIdx) {
+  if(roAnswered) return;
+  roAnswered = true;
+  const d = roData[roIndex];
+  const chosen = d.options[optionIdx];
+  document.querySelectorAll('#ro-options .option-btn').forEach(b => b.disabled = true);
+  const fb = document.getElementById('ro-feedback');
+  if(chosen.correct) {
+    btn.classList.add('correct'); roScore++;
+    document.getElementById('ro-score').textContent = roScore;
+    fb.className = 'feedback correct show'; fb.innerHTML = `<span class="feedback-icon">✅</span><span>Fixed it! ${d.hint}</span>`;
+  } else {
+    btn.classList.add('wrong');
+    fb.className = 'feedback wrong show'; fb.innerHTML = `<span class="feedback-icon">❌</span><span>Not quite. ${d.hint}</span>`;
+    document.querySelectorAll('#ro-options .option-btn').forEach(b => {
+      const idx = parseInt(b.dataset.optionIdx);
+      if(d.options[idx] && d.options[idx].correct) b.classList.add('correct');
+    });
+  }
+  document.getElementById('ro-next').classList.add('show');
+}
+
+function roNext() {
+  roIndex++;
+  if(roIndex >= roData.length) showResults(roScore, roData.length, 'runon');
+  else renderRO();
+}
+
+// ======= BOSS BATTLE =======
+const bosses = [
+  { name: 'Baron Frag-ment', sprite: '👹', hp: 3, color: '#7C3AED', theme: 'Fragments & Sentences' },
+  { name: 'Lord Run-On', sprite: '🧟', hp: 4, color: '#EC4899', theme: 'Run-Ons & Punctuation' },
+  { name: 'The Comma Phantom', sprite: '💀', hp: 5, color: '#F97316', theme: 'ALL Grammar Skills — FINAL BOSS!' },
+];
+
+const bossQuestions = [
+  // Baron Frag-ment questions (fragments & sentences)
+  { boss: 0, type: 'SF', q: 'Is this a sentence or a fragment?\n"Slowly walked to school."', answer: 1, options: ['Complete Sentence', 'Fragment'], explanation: 'Fragment! There is no subject. Who walked to school?' },
+  { boss: 0, type: 'SF', q: 'Is this a sentence or a fragment?\n"The robots built a city on Mars."', answer: 0, options: ['Complete Sentence', 'Fragment'], explanation: 'Complete sentence! Subject = "The robots", Predicate = "built a city on Mars".' },
+  { boss: 0, type: 'SP', q: 'What is the SUBJECT?\n"The old library smells like adventure."', answer: 0, options: ['The old library', 'smells like adventure', 'like adventure', 'old library'], explanation: 'The subject is "The old library" — it tells us WHO or WHAT the sentence is about.' },
+  { boss: 0, type: 'SF', q: 'Is this a sentence or a fragment?\n"Because the fire alarm went off."', answer: 1, options: ['Complete Sentence', 'Fragment'], explanation: 'Fragment! "Because" makes it a dependent clause — it needs a main clause.' },
+  { boss: 0, type: 'SP', q: 'What is the PREDICATE?\n"My best friend knows every dinosaur name."', answer: 1, options: ['My best friend', 'knows every dinosaur name', 'every dinosaur name', 'my friend'], explanation: 'The predicate is "knows every dinosaur name" — it tells us what the subject DOES.' },
+  { boss: 0, type: 'SF', q: 'Is this a sentence or a fragment?\n"In the middle of a thunderstorm."', answer: 1, options: ['Complete Sentence', 'Fragment'], explanation: 'Fragment! It is only a prepositional phrase with no subject or verb.' },
+  // Lord Run-On questions
+  { boss: 1, type: 'RO', q: 'Which is CORRECTLY fixed?\n"We were tired we kept playing."', answer: 2, options: ['We were tired, we kept playing.', 'We were tired we, kept playing.', 'We were tired, but we kept playing.', 'We were tired. But kept playing.'], explanation: 'Comma + "but" correctly joins the two independent clauses!' },
+  { boss: 1, type: 'PP', q: 'Pick the CORRECTLY punctuated sentence about birthdays:', answer: 1, options: ['She baked a cake she forgot the candles.', 'She baked a cake, but she forgot the candles.', 'She baked a cake, forgot the candles.', 'She baked, a cake but she forgot the candles.'], explanation: 'Comma + "but" connects two independent clauses correctly.' },
+  { boss: 1, type: 'RO', q: 'Which is CORRECTLY fixed?\n"The bus was late the students missed assembly."', answer: 0, options: ['The bus was late, so the students missed assembly.', 'The bus was late the students, missed assembly.', 'The bus was late, the students missed assembly.', 'The bus was late. missed assembly.'], explanation: 'Comma + "so" shows cause and effect perfectly!' },
+  { boss: 1, type: 'PP', q: 'Pick the CORRECTLY punctuated sentence:', answer: 2, options: ['Max loves coding he builds games every day.', 'Max loves coding, he builds games every day.', 'Max loves coding, and he builds games every day.', 'Max loves, coding and he builds games every day.'], explanation: 'Comma + "and" properly joins the two complete ideas.' },
+  { boss: 1, type: 'RO', q: 'Which is CORRECTLY fixed?\n"The music was loud I could not hear anything."', answer: 3, options: ['The music was loud, I could not hear anything.', 'The music loud I could not hear anything.', 'The music was loud could not hear anything.', 'The music was so loud that I could not hear anything.'], explanation: 'Adding "so...that" creates a smooth, correct complex sentence!' },
+  // The Comma Phantom questions (all skills, hardest)
+  { boss: 2, type: 'SP', q: 'What is the SUBJECT of this sentence?\n"Every single student in our class passed the quiz."', answer: 0, options: ['Every single student', 'passed the quiz', 'in our class', 'our class'], explanation: 'The subject is "Every single student" — the whole noun phrase!' },
+  { boss: 2, type: 'SF', q: 'Is this a sentence or a fragment?\n"Even though it was raining outside."', answer: 1, options: ['Complete Sentence', 'Fragment'], explanation: 'Fragment! "Even though" is a subordinating conjunction — it needs a main clause to complete the thought.' },
+  { boss: 2, type: 'PP', q: 'Pick the CORRECTLY punctuated sentence:', answer: 1, options: ['We went hiking we saw a waterfall it was amazing.', 'We went hiking. We saw a waterfall, and it was amazing!', 'We went hiking, we saw a waterfall, it was amazing.', 'We went hiking and saw a waterfall it was amazing.'], explanation: 'A period separates the first idea, then comma + "and" connects the next two.' },
+  { boss: 2, type: 'SP', q: 'What is the PREDICATE?\n"The two brave astronauts landed on the moon."', answer: 3, options: ['The two brave astronauts', 'two brave astronauts', 'on the moon', 'landed on the moon'], explanation: 'The predicate is "landed on the moon" — the verb phrase that describes what the subject did.' },
+  { boss: 2, type: 'RO', q: 'Which BEST fixes this run-on?\n"The test was hard everyone did their best they all passed."', answer: 0, options: ['The test was hard, but everyone did their best, and they all passed.', 'The test was hard everyone did their best. They all passed.', 'The test was hard, everyone did their best they all passed.', 'The test was hard. Everyone did their best they all passed.'], explanation: 'Coordinating conjunctions with commas connect all three ideas into one flowing sentence!' },
+  { boss: 2, type: 'SF', q: 'Is this a sentence or a fragment?\n"The library, the gym, and the cafeteria."', answer: 1, options: ['Complete Sentence', 'Fragment'], explanation: 'Fragment! It is just a list of nouns with no verb — nothing happens!' },
+];
+
+let bbBossIdx = 0, bbBossHp = 0, bbBossMaxHp = 0;
+let bbPlayerHp = 3, bbPlayerMaxHp = 3;
+let bbCombo = 0, bbTotalDmg = 0;
+let bbQPool = [], bbQIdx = 0;
+let bbTimer = 0, bbTimerInterval = null;
+let bbAnswered = false;
+
+function startBoss() {
+  bbBossIdx = 0; bbPlayerHp = 3; bbPlayerMaxHp = 3;
+  bbCombo = 0; bbTotalDmg = 0; bbQIdx = 0;
+  bbQPool = bossQuestions.filter(q => q.boss === 0).sort(() => Math.random()-0.5);
+  showScreen('game-boss');
+  document.getElementById('bb-victory').style.display = 'none';
+  document.getElementById('bb-defeat').style.display = 'none';
+  document.getElementById('bb-q-card').style.display = 'block';
+  document.getElementById('bb-stage').style.display = 'block';
+  document.querySelectorAll('.player-row,.boss-combo').forEach(e => e.style.display = '');
+  document.querySelector('.player-row').style.display = 'flex';
+  loadBoss();
+  renderBossQ();
+}
+
+function loadBoss() {
+  const b = bosses[bbBossIdx];
+  bbBossMaxHp = b.hp;
+  bbBossHp = b.hp;
+  document.getElementById('bb-boss-name').textContent = b.name;
+  document.getElementById('bb-boss-sprite').textContent = b.sprite;
+  document.getElementById('bb-boss-sprite').style.animation = 'bossFloat 2s ease-in-out infinite';
+  document.getElementById('bb-boss-sprite').className = 'boss-sprite';
+  updateBossHpBar();
+  updatePlayerHpBar();
+  document.getElementById('bb-score').textContent = bbTotalDmg;
+}
+
+function updateBossHpBar() {
+  const pct = Math.max(0, bbBossHp / bbBossMaxHp * 100);
+  document.getElementById('bb-boss-hp-fill').style.width = pct+'%';
+  document.getElementById('bb-boss-hp-num').textContent = Math.max(0,bbBossHp)+'/'+bbBossMaxHp;
+}
+
+function updatePlayerHpBar() {
+  const pct = Math.max(0, bbPlayerHp / bbPlayerMaxHp * 100);
+  document.getElementById('bb-player-hp-fill').style.width = pct+'%';
+  document.getElementById('bb-player-hp-num').textContent = Math.max(0,bbPlayerHp)+'/'+bbPlayerMaxHp;
+}
+
+function renderBossQ() {
+  clearInterval(bbTimerInterval);
+  bbAnswered = false;
+  if(bbQIdx >= bbQPool.length) {
+    bbQPool = bossQuestions.filter(q => q.boss === bbBossIdx).sort(() => Math.random()-0.5);
+    bbQIdx = 0;
+  }
+  const q = bbQPool[bbQIdx];
+  document.getElementById('bb-q-label').textContent = ['⚔️ Attack!','🎯 Strike!','💥 Hit!','🔥 Combo!'][Math.min(bbCombo,3)];
+  document.getElementById('bb-q-text').textContent = q.q;
+  document.getElementById('bb-feedback').className = 'boss-feedback';
+  document.getElementById('bb-feedback').innerHTML = '';
+  const letters = ['A','B','C','D'];
+  const container = document.getElementById('bb-options');
+  container.innerHTML = '';
+  const indices = q.options.map((_,i)=>i).sort(()=>Math.random()-0.5);
+  indices.forEach((origIdx, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'boss-opt';
+    btn.dataset.idx = origIdx;
+    btn.innerHTML = `<span class="boss-opt-letter">${letters[i]}</span>${q.options[origIdx]}`;
+    btn.addEventListener('click', () => bbAnswer(origIdx));
+    container.appendChild(btn);
+  });
+  // Timer
+  bbTimer = bbBossIdx === 2 ? 8 : 10;
+  const timerEl = document.getElementById('bb-timer');
+  timerEl.textContent = bbTimer;
+  timerEl.className = 'timer-circle';
+  bbTimerInterval = setInterval(() => {
+    bbTimer--;
+    timerEl.textContent = bbTimer;
+    if(bbTimer <= 3) timerEl.className = 'timer-circle urgent';
+    if(bbTimer <= 0) {
+      clearInterval(bbTimerInterval);
+      if(!bbAnswered) bbAnswer(-1); // timeout = wrong
+    }
+  }, 1000);
+}
+
+function bbAnswer(chosenIdx) {
+  if(bbAnswered) return;
+  bbAnswered = true;
+  clearInterval(bbTimerInterval);
+  const q = bbQPool[bbQIdx];
+  const isCorrect = chosenIdx === q.answer;
+  document.querySelectorAll('.boss-opt').forEach(b => {
+    b.disabled = true;
+    const idx = parseInt(b.dataset.idx);
+    if(idx === q.answer) b.classList.add('correct');
+    else if(idx === chosenIdx && !isCorrect) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('bb-feedback');
+  if(isCorrect) {
+    bbCombo++;
+    const dmg = bbCombo >= 3 ? 2 : 1;
+    bbBossHp -= dmg;
+    bbTotalDmg += dmg;
+    document.getElementById('bb-score').textContent = bbTotalDmg;
+    updateBossHpBar();
+    fb.className = 'boss-feedback correct show';
+    fb.innerHTML = `<span>✅</span><span>${q.explanation}</span>`;
+    document.getElementById('bb-combo').textContent = bbCombo >= 3 ? `🔥 ${bbCombo}x COMBO! +2 damage!` : bbCombo >= 2 ? `⚡ ${bbCombo}x Combo!` : '';
+    // Damage popup
+    spawnDmgPop(dmg >= 2 ? `💥 -${dmg}!` : `-${dmg}`);
+    // Boss hit animation
+    const sprite = document.getElementById('bb-boss-sprite');
+    sprite.classList.remove('hit');
+    void sprite.offsetWidth;
+    sprite.classList.add('hit');
+    if(bbBossHp <= 0) {
+      setTimeout(() => bossDefeated(), 900);
+      return;
+    }
+  } else {
+    bbCombo = 0;
+    bbPlayerHp--;
+    updatePlayerHpBar();
+    document.getElementById('bb-combo').textContent = '';
+    fb.className = 'boss-feedback wrong show';
+    fb.innerHTML = chosenIdx === -1
+      ? `<span>⏰</span><span>Time's up! ${q.explanation}</span>`
+      : `<span>❌</span><span>${q.explanation}</span>`;
+    spawnDmgPop('💔');
+    if(bbPlayerHp <= 0) {
+      setTimeout(() => bossDefeat(), 900);
+      return;
+    }
+  }
+  bbQIdx++;
+  setTimeout(() => renderBossQ(), 1600);
+}
+
+function spawnDmgPop(txt) {
+  const el = document.createElement('div');
+  el.className = 'damage-pop';
+  el.textContent = txt;
+  const sprite = document.getElementById('bb-boss-sprite');
+  const rect = sprite.getBoundingClientRect();
+  el.style.left = (rect.left + rect.width/2 - 30) + 'px';
+  el.style.top = (rect.top - 10) + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1000);
+}
+
+function bossDefeated() {
+  const sprite = document.getElementById('bb-boss-sprite');
+  sprite.style.animation = 'none';
+  sprite.classList.add('dead');
+  setTimeout(() => {
+    bbBossIdx++;
+    if(bbBossIdx >= bosses.length) {
+      // WIN!
+      totalStars += 3;
+      if(gameStars['boss'] < 3) gameStars['boss'] = 3;
+      gamesPlayed++;
+      updateDashboard();
+      document.getElementById('bb-q-card').style.display = 'none';
+      document.getElementById('bb-stage').style.display = 'none';
+      document.querySelector('.player-row').style.display = 'none';
+      document.querySelector('.boss-combo').style.display = 'none';
+      document.getElementById('bb-victory').style.display = 'block';
+    } else {
+      bbQPool = bossQuestions.filter(q => q.boss === bbBossIdx).sort(() => Math.random()-0.5);
+      bbQIdx = 0;
+      loadBoss();
+      renderBossQ();
+    }
+  }, 700);
+}
+
+function bossDefeat() {
+  clearInterval(bbTimerInterval);
+  document.getElementById('bb-q-card').style.display = 'none';
+  document.getElementById('bb-stage').style.display = 'none';
+  document.querySelector('.player-row').style.display = 'none';
+  document.querySelector('.boss-combo').style.display = 'none';
+  document.getElementById('bb-defeat').style.display = 'block';
+}
+</script>
+</body>
+</html>
